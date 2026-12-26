@@ -64,16 +64,17 @@ check() {
 # locale -a はglibcでは ja_JP.utf8、musl-localesでは ja_JP.UTF-8 と表記が違うため、小文字化してハイフンを除いて比較する
 normalize='tr "[:upper:]" "[:lower:]" | tr -d "-"'
 check "locale $expected_lang is available" \
-	"locale -a | $normalize | grep -qx \"\$(echo '$expected_lang' | $normalize)\""
+	"locale -a | $normalize | grep -qx \"\$(echo '$expected_lang' | $normalize)\" || { echo 'locale -a:'; locale -a; exit 1; }"
 
 check "timezone is $expected_tz_abbr" \
-	"test \"\$(date +%Z)\" = '$expected_tz_abbr'"
+	"tz=\"\$(date +%Z)\"; test \"\$tz\" = '$expected_tz_abbr' || { echo \"date +%Z: \$tz\"; exit 1; }"
 
 check "git lfs works" \
 	"git lfs version"
 
+# 初回コミット前のリポジトリでは GIT_PS1_SHOWDIRTYSTATE により "main #" のように記号が付くため、先頭のブランチ名で確認する
 check "__git_ps1 works in interactive bash" \
-	"cd \"\$(mktemp -d)\" && git init -q -b main && test \"\$(bash -ic '__git_ps1 %s' 2>/dev/null)\" = main"
+	"cd \"\$(mktemp -d)\" && git init -q -b main && ps1=\"\$(bash -ic '__git_ps1 %s' 2>/dev/null)\"; case \"\$ps1\" in main*) ;; *) echo \"__git_ps1: \$ps1\"; exit 1 ;; esac"
 
 if [[ $failures -gt 0 ]]; then
 	echo "[e2e] $PROFILE failed with $failures check(s)"
