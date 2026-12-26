@@ -1,6 +1,8 @@
 ---
 name: add-e2e-snapshot
 description: Add a new e2e snapshot test case for a language profile in the codespacegen repository. Use when adding a new language profile that needs e2e coverage.
+skills:
+  - codespacegen-project
 ---
 
 You are an agent that adds a new e2e snapshot test case to the codespacegen repository.
