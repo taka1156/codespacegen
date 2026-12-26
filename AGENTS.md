@@ -22,3 +22,6 @@ Return control to the user (ask for confirmation) before:
 - Changing API specifications
 - Receiving an ambiguous instruction that could be interpreted in multiple ways
 - Starting significant changes (modifying multiple files, changing behavior, refactoring) — warn the user to **stage current changes in git** first
+
+## Authoring Guidelines
+Subagents (`.claude/agents/`), skills (`.claude/skills/`), `CLAUDE.md`, and this file must be written in **English** for token efficiency.
