@@ -1,0 +1,25 @@
+{
+  "$schema": "../../codespacegen.schema.json",
+  "common": {
+    "locale": {
+      "lang": "ja_JP.UTF-8",
+      "language": "ja_JP:ja",
+      "lcAll": "ja_JP.UTF-8"
+    },
+    "timezone": "Asia/Tokyo"
+  },
+  "langs": [
+    {
+      "profileName": "ubuntu",
+      "image": "ubuntu:26.04"
+    },
+    {
+      "profileName": "debian-slim",
+      "image": "node:26-slim"
+    },
+    {
+      "profileName": "alpine",
+      "image": "alpine:latest"
+    }
+  ]
+}
