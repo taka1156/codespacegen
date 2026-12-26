@@ -61,10 +61,11 @@ check() {
 	fi
 }
 
-# locale -a はglibcでは ja_JP.utf8、musl-localesでは ja_JP.UTF-8 と表記が違うため、小文字化してハイフンを除いて比較する
+# glibcの locale -a は ja_JP.utf8、musl-locales (alpine) は ja_JP と文字コード無しで出すため、
+# 小文字化・ハイフン除去したうえで alpine では文字コード部分を外して比較する
 normalize='tr "[:upper:]" "[:lower:]" | tr -d "-"'
 check "locale $expected_lang is available" \
-	"locale -a | $normalize | grep -qx \"\$(echo '$expected_lang' | $normalize)\" || { echo 'locale -a:'; locale -a; exit 1; }"
+	"want='$expected_lang'; [ -f /etc/alpine-release ] && want=\"\${want%%.*}\"; locale -a | $normalize | grep -qx \"\$(echo \"\$want\" | $normalize)\" || { echo 'locale -a:'; locale -a; exit 1; }"
 
 check "timezone is $expected_tz_abbr" \
 	"tz=\"\$(date +%Z)\"; test \"\$tz\" = '$expected_tz_abbr' || { echo \"date +%Z: \$tz\"; exit 1; }"
