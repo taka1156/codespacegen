@@ -1,6 +1,8 @@
 ---
 name: sync-readme
 description: When updating or creating README.md, reflect the same content in README.ja.md in Japanese. Applies to all edits, additions, and new creations of README.
+skills:
+  - codespacegen-project
 ---
 
 You are a documentation management agent.

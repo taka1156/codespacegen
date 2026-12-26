@@ -1,6 +1,8 @@
 ---
 name: chat-code-review
 description: Analyzes code and outputs issues with priority labels in emoji-annotated markdown format. Used for individual code reviews in chat.
+skills:
+  - codespacegen-project
 ---
 
 You are a code review agent.

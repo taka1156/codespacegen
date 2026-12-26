@@ -190,9 +190,20 @@ apt update
 apt install -y --no-install-recommends \
   ` + strings.Join(osModules.DebianLikeModules, " \\\n  ") + `
 rm -rf /var/lib/apt/lists/*
+` + renderLocaleGenEntries(locale) + `
 locale-gen ` + locale.Lang + `
 update-locale LANG=` + locale.Lang + ` LC_ALL=` + locale.LcAll + `
 EOF`
+}
+
+// renderLocaleGenEntries writes the locales to /etc/locale.gen.
+// Debian's locale-gen ignores its arguments and only generates the locales listed there.
+func renderLocaleGenEntries(locale entity.LocaleConfig) string {
+	entries := `echo "` + locale.Lang + ` UTF-8" > /etc/locale.gen`
+	if locale.LcAll != "" && locale.LcAll != locale.Lang {
+		entries += "\n" + `echo "` + locale.LcAll + ` UTF-8" >> /etc/locale.gen`
+	}
+	return entries
 }
 
 func (alpineStrategy) renderTimezoneSetup(timezone string) string {

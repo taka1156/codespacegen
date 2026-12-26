@@ -14,7 +14,7 @@ DIST_TARGETS := \
 	darwin/arm64/tar.gz \
 	windows/amd64/exe
 
-.PHONY: fmt run build test test-cover clean e2e bin exec dist
+.PHONY: fmt run build test test-cover clean e2e e2e-container bin exec dist
 
 fmt:
 	go fmt ./...
@@ -51,6 +51,13 @@ e2e:
 	rm -f $(E2E_TEST_DIR)/devcontainer_config/$(BINARY)
 	rm -f $(E2E_TEST_DIR)/codespacegen_config/$(BINARY)
 	rm -f $(E2E_TEST_DIR)/update_command/$(BINARY)
+
+e2e-container:
+	# PROFILE=ubuntu|debian-slim|alpine (profiles in e2e/container_check/codespacegen.json). Requires Docker.
+	go build -ldflags="$(LDFLAGS)" -o $(BIN_DIR)/$(BINARY) $(CMD)
+	cp $(BIN_DIR)/$(BINARY) $(E2E_TEST_DIR)/container_check/$(BINARY)
+	bash $(E2E_TEST_DIR)/container_check/container_check.test.sh $(PROFILE)
+	rm -f $(E2E_TEST_DIR)/container_check/$(BINARY)
 
 bin:
 	mkdir -p $(BIN_DIR)

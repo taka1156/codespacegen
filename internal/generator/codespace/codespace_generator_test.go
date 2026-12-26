@@ -77,6 +77,9 @@ func TestCodespaceGenerator_Generate_AlpineDoesNotRunLocaleGen(t *testing.T) {
 	if strings.Contains(dockerfile, "update-locale") {
 		t.Fatal("expected Dockerfile not to run update-locale for alpine image")
 	}
+	if strings.Contains(dockerfile, "/etc/locale.gen") {
+		t.Fatal("expected Dockerfile not to write /etc/locale.gen for alpine image")
+	}
 }
 
 func TestCodespaceGenerator_Generate_UsesAptForUbuntuImage(t *testing.T) {
@@ -112,6 +115,70 @@ func TestCodespaceGenerator_Generate_UsesAptForUbuntuImage(t *testing.T) {
 	}
 	if strings.Contains(dockerfile, "apk add --no-cache") {
 		t.Fatal("expected Dockerfile not to use apk for ubuntu image")
+	}
+}
+
+func TestCodespaceGenerator_Generate_WritesLocaleGenForDebianImage(t *testing.T) {
+	g := NewCodespaceGenerator()
+	cfg := entity.CodespaceConfig{
+		ContainerName:   "test",
+		ServiceName:     "app",
+		WorkspaceFolder: "/workspace",
+		BaseImage:       "node:26-slim",
+		ComposeFileName: "docker-compose.yaml",
+		Locale: entity.LocaleConfig{
+			Lang:     "ja_JP.UTF-8",
+			Language: "ja_JP:ja",
+			LcAll:    "ja_JP.UTF-8",
+		},
+	}
+
+	files, err := g.Generate(cfg)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	dockerfile := findGeneratedFile(t, files, "Dockerfile")
+	localeGenEntry := `echo "ja_JP.UTF-8 UTF-8" > /etc/locale.gen`
+	entryPos := strings.Index(dockerfile, localeGenEntry)
+	if entryPos == -1 {
+		t.Fatal("expected Dockerfile to write the locale to /etc/locale.gen for debian image")
+	}
+	if strings.Count(dockerfile, "/etc/locale.gen") != 1 {
+		t.Fatal("expected Dockerfile to write /etc/locale.gen once when LANG and LC_ALL are the same")
+	}
+	localeGenPos := strings.Index(dockerfile, "locale-gen ja_JP.UTF-8")
+	if localeGenPos == -1 || entryPos > localeGenPos {
+		t.Fatal("expected Dockerfile to write /etc/locale.gen before running locale-gen")
+	}
+}
+
+func TestCodespaceGenerator_Generate_WritesLcAllToLocaleGenWhenDifferent(t *testing.T) {
+	g := NewCodespaceGenerator()
+	cfg := entity.CodespaceConfig{
+		ContainerName:   "test",
+		ServiceName:     "app",
+		WorkspaceFolder: "/workspace",
+		BaseImage:       "node:26-slim",
+		ComposeFileName: "docker-compose.yaml",
+		Locale: entity.LocaleConfig{
+			Lang:     "en_US.UTF-8",
+			Language: "en_US:en",
+			LcAll:    "ja_JP.UTF-8",
+		},
+	}
+
+	files, err := g.Generate(cfg)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	dockerfile := findGeneratedFile(t, files, "Dockerfile")
+	if !strings.Contains(dockerfile, `echo "en_US.UTF-8 UTF-8" > /etc/locale.gen`) {
+		t.Fatal("expected Dockerfile to write LANG to /etc/locale.gen")
+	}
+	if !strings.Contains(dockerfile, `echo "ja_JP.UTF-8 UTF-8" >> /etc/locale.gen`) {
+		t.Fatal("expected Dockerfile to append LC_ALL to /etc/locale.gen when it differs from LANG")
 	}
 }
 
@@ -171,6 +238,9 @@ func TestCodespaceGenerator_Generate_UsesCustomLocale(t *testing.T) {
 	}
 	if !strings.Contains(dockerfile, "LC_ALL=en_US.UTF-8") {
 		t.Fatal("expected Dockerfile to use custom LC_ALL in ENV")
+	}
+	if !strings.Contains(dockerfile, `echo "en_US.UTF-8 UTF-8" > /etc/locale.gen`) {
+		t.Fatal("expected Dockerfile to write custom locale to /etc/locale.gen")
 	}
 	if !strings.Contains(dockerfile, "locale-gen en_US.UTF-8") {
 		t.Fatal("expected Dockerfile to run locale-gen with custom locale")

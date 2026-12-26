@@ -20,6 +20,7 @@ apt install -y --no-install-recommends \
   curl \
   locales
 rm -rf /var/lib/apt/lists/*
+echo "en.UTF-8 UTF-8" > /etc/locale.gen
 locale-gen en.UTF-8
 update-locale LANG=en.UTF-8 LC_ALL=en.UTF-8
 EOF
